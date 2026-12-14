@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import SpecSheet from '#lib/components/SpecSheet.svelte';
+	import { galleryRows, isLandscape, type Image } from '#lib/data/projects.js';
 	import { reveal } from '#lib/reveal.js';
 	import type { PageProps } from './$types';
 
@@ -8,140 +8,148 @@
 
 	const project = $derived(data.project);
 	const next = $derived(data.next);
+	const rows = $derived(galleryRows(project.gallery));
+	const wideHero = $derived(isLandscape(project.hero));
 
-	// Shared between the pins on photographs and the rows of the specification sheet.
-	let active = $state<string | null>(null);
-
-	const specFor = (key: string) => project.spec.find((row) => row.key === key);
+	const srcset = (image: Image) =>
+		image.small ? `${image.small} ${image.width / 2}w, ${image.src} ${image.width}w` : undefined;
 </script>
 
 <svelte:head>
-	<title>{project.title} | EWM Bespoke Interiors</title>
+	<title>{project.place}, {project.area} | EWM Bespoke Interiors</title>
 	<meta name="description" content={project.summary} />
 </svelte:head>
 
-<header class="relative h-[78svh] min-h-[480px] overflow-hidden bg-navy text-pale md:h-[86svh]">
-	<img
-		src={project.detailHero.src}
-		alt={project.detailHero.alt}
-		width={project.detailHero.width}
-		height={project.detailHero.height}
-		fetchpriority="high"
-		class="hero-image absolute inset-0 h-full w-full object-cover"
-	/>
-	<div class="shade absolute inset-0"></div>
-	<div class="wrap absolute inset-x-0 bottom-0 grid gap-4 pb-10 md:pb-14">
-		<a
-			href={resolve('/#projects')}
-			class="link-cut justify-self-start text-sm font-medium text-orange">All projects</a
-		>
-		<h1 class="max-w-[16ch] text-5xl md:text-7xl">{project.title}</h1>
-		<p class="text-on-navy-muted">{project.location}, {project.year}</p>
-	</div>
-</header>
+{#snippet heading()}
+	<a href={resolve('/projects')} class="link-cut justify-self-start text-sm font-medium text-orange"
+		>All projects</a
+	>
+	<p class="text-xs font-semibold tracking-[0.14em] text-on-navy-muted uppercase">
+		{project.sector}
+	</p>
+	<h1 class="text-5xl md:text-7xl lg:text-8xl">{project.place}</h1>
+	<p class="font-display text-2xl text-on-navy-muted italic md:text-3xl">{project.area}</p>
+{/snippet}
 
-<div class="wrap grid gap-16 py-20 md:grid-cols-12 md:gap-x-6 md:py-28">
-	<div class="grid content-start gap-6 md:col-span-7">
-		<p class="font-display text-2xl leading-snug md:text-3xl">{project.summary}</p>
-		{#each project.body as paragraph (paragraph)}
-			<p class="max-w-[62ch] text-muted">{paragraph}</p>
-		{/each}
-	</div>
-
-	<div class="md:col-span-4 md:col-start-9 md:row-span-2">
-		<div class="md:sticky md:top-28">
-			<SpecSheet rows={project.spec} scope={project.scope} bind:active />
-			<a
-				href={resolve('/#contact')}
-				class="mt-8 inline-block bg-navy px-6 py-3.5 text-sm font-semibold text-pale transition-transform active:scale-[0.98]"
-				>Discuss a similar project</a
-			>
+{#if wideHero}
+	<header class="relative h-[82svh] min-h-[520px] overflow-hidden bg-navy text-pale md:h-[92svh]">
+		<img
+			src={project.hero.src}
+			srcset={srcset(project.hero)}
+			sizes="100vw"
+			alt={project.hero.alt}
+			width={project.hero.width}
+			height={project.hero.height}
+			fetchpriority="high"
+			class="hero-image absolute inset-0 h-full w-full object-cover"
+		/>
+		<div class="shade absolute inset-0"></div>
+		<div class="wrap absolute inset-x-0 bottom-0 grid gap-3 pb-10 md:pb-16">
+			{@render heading()}
 		</div>
-	</div>
+	</header>
+{:else}
+	<!-- Portrait photographs sit beside the title rather than being cropped to a letterbox -->
+	<header class="bg-navy text-pale">
+		<div
+			class="wrap grid gap-10 pt-28 pb-12 md:min-h-svh md:grid-cols-12 md:gap-6 md:pt-32 md:pb-16"
+		>
+			<div class="grid content-end gap-3 md:col-span-5">
+				{@render heading()}
+			</div>
+			<div class="overflow-hidden md:col-span-6 md:col-start-7">
+				<img
+					src={project.hero.src}
+					srcset={srcset(project.hero)}
+					sizes="(min-width: 768px) 50vw, 100vw"
+					alt={project.hero.alt}
+					width={project.hero.width}
+					height={project.hero.height}
+					fetchpriority="high"
+					class="hero-image aspect-4/5 w-full object-cover md:aspect-auto md:h-[calc(100svh-12rem)]"
+				/>
+			</div>
+		</div>
+	</header>
+{/if}
 
-	<div class="grid gap-16 md:col-span-7 md:gap-24">
-		{#if project.gallery.length === 0}
-			<img
-				{@attach reveal}
-				src={project.cover.src}
-				alt={project.cover.alt}
-				width={project.cover.width}
-				height={project.cover.height}
-				loading="lazy"
-				decoding="async"
-				class="aspect-4/5 w-full object-cover md:w-3/4"
-			/>
-		{/if}
+<section class="wrap grid gap-12 py-20 md:grid-cols-12 md:gap-x-6 md:py-28">
+	<p class="font-display text-2xl leading-snug md:col-span-7 md:text-4xl md:leading-tight">
+		{project.summary}
+	</p>
 
-		{#each project.gallery as item, index (index)}
-			{#if item.kind === 'wide'}
-				<figure class="grid gap-3">
-					<div class="relative" {@attach reveal}>
-						<img
-							src={item.image.src}
-							alt={item.image.alt}
-							width={item.image.width}
-							height={item.image.height}
-							loading="lazy"
-							decoding="async"
-							class="w-full"
-						/>
-						{#each item.pins ?? [] as pin (pin.key)}
-							{@const row = specFor(pin.key)}
-							<button
-								type="button"
-								class="pin"
-								class:is-active={active === pin.key}
-								style:left="{pin.x}%"
-								style:top="{pin.y}%"
-								aria-label="{pin.key}: {row?.label}, {row?.value}"
-								aria-pressed={active === pin.key}
-								onmouseenter={() => (active = pin.key)}
-								onmouseleave={() => (active = null)}
-								onfocus={() => (active = pin.key)}
-								onblur={() => (active = null)}
-								onclick={() => (active = active === pin.key ? null : pin.key)}>{pin.key}</button
-							>
-						{/each}
-					</div>
-					<figcaption class="text-sm text-muted">{item.caption}</figcaption>
-				</figure>
-			{:else if item.kind === 'pair'}
-				<div class="grid gap-6 sm:grid-cols-2">
-					{#each item.images as image, i (image.src)}
-						<figure class="grid content-start gap-3 {i === 1 ? 'sm:mt-24' : ''}">
-							<img
-								{@attach reveal}
-								src={image.src}
-								alt={image.alt}
-								width={image.width}
-								height={image.height}
-								loading="lazy"
-								decoding="async"
-								class="aspect-4/5 w-full object-cover"
-							/>
-							<figcaption class="text-sm text-muted">{item.captions[i]}</figcaption>
-						</figure>
-					{/each}
+	<div class="md:col-span-4 md:col-start-9">
+		<dl class="grid grid-cols-[6.5rem_minmax(0,1fr)] border-t border-navy text-[0.9375rem]">
+			<div class="col-span-2 grid grid-cols-subgrid border-b border-line py-3">
+				<dt class="text-muted">Location</dt>
+				<dd>{project.place}, {project.area}</dd>
+			</div>
+			{#each project.credits ?? [] as credit (credit.label)}
+				<div class="col-span-2 grid grid-cols-subgrid border-b border-line py-3">
+					<dt class="text-muted">{credit.label}</dt>
+					<dd>{credit.value}</dd>
 				</div>
-			{:else if item.kind === 'drawing'}
-				<figure class="grid gap-3">
+			{/each}
+			<div class="col-span-2 grid grid-cols-subgrid border-b border-line py-3">
+				<dt class="text-muted">Sector</dt>
+				<dd>{project.sector}</dd>
+			</div>
+			<div class="col-span-2 grid grid-cols-subgrid py-3">
+				<dt class="text-muted">Our scope</dt>
+				<dd>{project.scope.join(', ')}</dd>
+			</div>
+		</dl>
+	</div>
+</section>
+
+<section class="wrap grid gap-6 pb-24 md:gap-10 md:pb-36" aria-label="Photographs">
+	{#each rows as row, index (row[0].src)}
+		{#if row.length === 2}
+			<div class="grid gap-6 sm:grid-cols-2 md:gap-10">
+				{#each row as image, i (image.src)}
 					<img
 						{@attach reveal}
-						src={item.image.src}
-						alt={item.image.alt}
-						width={item.image.width}
-						height={item.image.height}
+						src={image.src}
+						srcset={srcset(image)}
+						sizes="(min-width: 640px) 50vw, 100vw"
+						alt={image.alt}
+						width={image.width}
+						height={image.height}
 						loading="lazy"
 						decoding="async"
-						class="w-full border border-line"
+						class="aspect-3/4 w-full object-cover {i === 1 ? 'sm:mt-24' : ''}"
 					/>
-					<figcaption class="text-sm text-muted">{item.caption}</figcaption>
-				</figure>
-			{/if}
-		{/each}
-	</div>
-</div>
+				{/each}
+			</div>
+		{:else if isLandscape(row[0])}
+			<img
+				{@attach reveal}
+				src={row[0].src}
+				srcset={srcset(row[0])}
+				sizes="100vw"
+				alt={row[0].alt}
+				width={row[0].width}
+				height={row[0].height}
+				loading="lazy"
+				decoding="async"
+				class="w-full"
+			/>
+		{:else}
+			<img
+				{@attach reveal}
+				src={row[0].src}
+				srcset={srcset(row[0])}
+				sizes="(min-width: 768px) 50vw, 100vw"
+				alt={row[0].alt}
+				width={row[0].width}
+				height={row[0].height}
+				loading="lazy"
+				decoding="async"
+				class="aspect-3/4 w-full object-cover sm:w-1/2 {index % 2 ? 'justify-self-end' : ''}"
+			/>
+		{/if}
+	{/each}
+</section>
 
 <a
 	href={resolve('/projects/[slug]', { slug: next.slug })}
@@ -149,17 +157,18 @@
 >
 	<img
 		{@attach reveal}
-		src={next.detailHero.src}
+		src={next.hero.src}
 		alt=""
-		width={next.detailHero.width}
-		height={next.detailHero.height}
+		width={next.hero.width}
+		height={next.hero.height}
 		loading="lazy"
 		decoding="async"
-		class="h-[56svh] min-h-[360px] w-full object-cover opacity-70 transition-[opacity,transform] duration-700 ease-cut group-hover:scale-[1.02] group-hover:opacity-90"
+		class="h-[56svh] min-h-[360px] w-full object-cover opacity-60 transition-[opacity,transform] duration-700 ease-cut group-hover:scale-[1.02] group-hover:opacity-80"
 	/>
 	<div class="wrap absolute inset-x-0 bottom-0 grid gap-2 pb-10 md:pb-14">
 		<span class="font-display text-xl text-on-navy-muted italic">Next project</span>
-		<span class="font-display text-4xl md:text-6xl">{next.title}</span>
+		<span class="font-display text-4xl md:text-6xl">{next.place}</span>
+		<span class="text-on-navy-muted">{next.area}</span>
 	</div>
 </a>
 
@@ -167,7 +176,7 @@
 	.shade {
 		background:
 			linear-gradient(to bottom, rgb(25 28 34 / 0.55), transparent 25%),
-			linear-gradient(to top, rgb(25 28 34 / 0.85), transparent 55%);
+			linear-gradient(to top, rgb(25 28 34 / 0.85), transparent 60%);
 	}
 
 	.hero-image {
@@ -178,36 +187,6 @@
 		from {
 			transform: scale(1.06);
 		}
-	}
-
-	.pin {
-		position: absolute;
-		display: grid;
-		place-items: center;
-		width: 2rem;
-		height: 2rem;
-		translate: -50% -50%;
-		border-radius: 999px;
-		background: var(--color-orange);
-		color: var(--color-navy);
-		font-size: 0.75rem;
-		font-weight: 600;
-		box-shadow: 0 0 0 6px rgb(237 114 21 / 0.25);
-		transition:
-			box-shadow 0.3s var(--ease-cut),
-			scale 0.3s var(--ease-cut);
-	}
-
-	/* Larger hit area than the visible dot */
-	.pin::before {
-		content: '';
-		position: absolute;
-		inset: -10px;
-	}
-
-	.pin.is-active {
-		scale: 1.12;
-		box-shadow: 0 0 0 10px rgb(237 114 21 / 0.3);
 	}
 
 	.next::after {

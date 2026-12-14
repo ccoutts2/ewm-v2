@@ -5,7 +5,7 @@
 
 	const links = [
 		{ href: resolve('/#what-we-do'), label: 'What we do' },
-		{ href: resolve('/#projects'), label: 'Projects', section: '/projects' },
+		{ href: resolve('/projects'), label: 'Projects', section: '/projects' },
 		{ href: resolve('/#about'), label: 'About us' },
 		{ href: resolve('/#contact'), label: 'Get in touch' }
 	];

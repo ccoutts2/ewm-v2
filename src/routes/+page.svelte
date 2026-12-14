@@ -2,19 +2,23 @@
 	import { resolve } from '$app/paths';
 	import ContactForm from '#lib/components/ContactForm.svelte';
 	import HeroCarousel from '#lib/components/HeroCarousel.svelte';
+	import ProjectCard from '#lib/components/ProjectCard.svelte';
 	import WLine from '#lib/components/WLine.svelte';
 	import Glyph from '#lib/components/Glyph.svelte';
 	import { products } from '#lib/data/products.js';
-	import { projects } from '#lib/data/projects.js';
+	import { isLandscape, projects } from '#lib/data/projects.js';
 	import { company, contacts, disciplines, sectors, suppliers } from '#lib/data/site.js';
 	import { reveal } from '#lib/reveal.js';
 
+	// Full-screen slides need landscape photographs; portrait heroes appear in the project grid.
 	const slides = [
-		...projects.map((project) => ({
-			image: project.carousel,
-			title: project.title,
-			slug: project.slug
-		})),
+		...projects
+			.filter((project) => isLandscape(project.hero))
+			.map((project) => ({
+				image: project.hero,
+				title: `${project.place}, ${project.area}`,
+				slug: project.slug
+			})),
 		{
 			image: {
 				src: '/images/ewm/media-wall.jpg',
@@ -26,12 +30,12 @@
 		},
 		{
 			image: {
-				src: '/images/placeholder/hero-library.jpg',
-				alt: 'Placeholder for library joinery',
+				src: '/images/ewm/dressing-room.jpg',
+				alt: 'Walk-in dressing room in walnut veneer with lit hanging rails and glass-topped jewellery drawers',
 				width: 2400,
-				height: 1350
+				height: 1599
 			},
-			title: 'Library, Richmond'
+			title: 'Dressing room'
 		}
 	];
 
@@ -81,49 +85,22 @@
 	<div class="wrap">
 		<div class="grid gap-4 md:grid-cols-12 md:items-end">
 			<h2 class="heading-rule text-4xl md:col-span-6 md:text-6xl">Selected projects</h2>
-			<p class="max-w-md text-muted md:col-span-4 md:col-start-9">
-				Every piece is drawn, made and fitted by our own team. Each project lists the materials and
-				finishes we used.
-			</p>
+			<div class="grid content-end gap-5 md:col-span-4 md:col-start-9">
+				<p class="max-w-md text-muted">
+					Private homes and commercial interiors, from Chelsea and Pimlico to Ascot Racecourse and
+					the City.
+				</p>
+				<a href={resolve('/projects')} class="link-cut justify-self-start text-sm font-medium"
+					>All projects</a
+				>
+			</div>
 		</div>
 
-		<div class="mt-20 grid gap-24 md:mt-28 md:gap-36">
-			{#each projects as project, index (project.slug)}
-				<article class="grid items-end gap-8 md:grid-cols-12">
-					<a
-						href={resolve('/projects/[slug]', { slug: project.slug })}
-						class="block overflow-hidden md:col-span-6 {index % 2
-							? 'md:order-2 md:col-start-7'
-							: ''}"
-						tabindex="-1"
-						aria-hidden="true"
-					>
-						<img
-							{@attach reveal}
-							src={project.cover.src}
-							alt=""
-							width={project.cover.width}
-							height={project.cover.height}
-							loading="lazy"
-							decoding="async"
-							class="aspect-4/5 w-full object-cover transition-transform duration-700 ease-cut hover:scale-[1.02]"
-						/>
-					</a>
-					<div class="grid gap-5 md:col-span-4 {index % 2 ? 'md:col-start-2' : 'md:col-start-8'}">
-						<h3 class="text-3xl md:text-4xl">
-							<a href={resolve('/projects/[slug]', { slug: project.slug })} class="link-cut"
-								>{project.title}</a
-							>
-						</h3>
-						<p class="text-muted">{project.summary}</p>
-						<dl class="grid grid-cols-[6rem_1fr] gap-x-4 gap-y-2 border-t border-line pt-5 text-sm">
-							<dt class="text-muted">Designer</dt>
-							<dd>{project.designer}</dd>
-							<dt class="text-muted">Scope</dt>
-							<dd>{project.scope.join(', ')}</dd>
-						</dl>
-					</div>
-				</article>
+		<div class="mt-16 grid gap-x-6 gap-y-16 sm:grid-cols-2 md:mt-24 lg:grid-cols-3">
+			{#each projects.slice(0, 6) as project, index (project.slug)}
+				<div class={index % 3 === 1 ? 'lg:mt-24' : ''}>
+					<ProjectCard {project} headingLevel="h3" />
+				</div>
 			{/each}
 		</div>
 	</div>
