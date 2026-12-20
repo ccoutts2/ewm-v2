@@ -1,17 +1,51 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { projectTypes, roles, timings } from '#lib/data/enquiry.js';
+	import { company } from '#lib/data/site.js';
 
-	// UI only for now. Sending will go through Resend from a non-prerendered endpoint
-	// (the site sets prerender = true, so a form action on this page won't run).
+	// Sends to /api/enquiry, which validates again and emails EWM through Resend.
 
-	let status = $state<'idle' | 'sending' | 'sent'>('idle');
+	let status = $state<'idle' | 'sending' | 'sent' | 'error'>('idle');
+	let problems = $state<string[]>([]);
+	let errorBox = $state<HTMLElement>();
+
+	// When the form appeared, so the endpoint can turn away instant (automated) submissions.
+	// Set in the browser: the page is prerendered, so a value in the markup would be build time.
+	let started = $state('');
+	onMount(() => {
+		started = String(Date.now());
+	});
 
 	async function onsubmit(event: SubmitEvent) {
 		event.preventDefault();
+		const form = event.currentTarget as HTMLFormElement;
 		status = 'sending';
-		await new Promise((resolve) => setTimeout(resolve, 900));
-		status = 'sent';
+		problems = [];
+
+		try {
+			const response = await fetch('/api/enquiry', {
+				method: 'POST',
+				body: new FormData(form),
+				headers: { accept: 'application/json' }
+			});
+			const result = (await response.json().catch(() => ({}))) as {
+				ok?: boolean;
+				errors?: Record<string, string>;
+			};
+
+			if (response.ok && result.ok) {
+				status = 'sent';
+				return;
+			}
+			problems = Object.values(result.errors ?? {});
+		} catch {
+			// Offline or the request never arrived
+		}
+
+		status = 'error';
+		await Promise.resolve();
+		errorBox?.focus();
 	}
 </script>
 
@@ -87,10 +121,37 @@
 				placeholder="The space, the piece, any finishes you have in mind"></textarea>
 		</label>
 
-		<!-- Honeypot for when sending is wired up: people never see or fill this. -->
+		<!-- Honeypot: people never see or fill this, simple bots do -->
 		<div class="hidden" aria-hidden="true">
 			<input name="website" tabindex="-1" autocomplete="off" />
 		</div>
+		<input type="hidden" name="started" value={started} />
+
+		{#if status === 'error'}
+			<div
+				bind:this={errorBox}
+				tabindex="-1"
+				role="alert"
+				class="grid gap-2 border-l-2 border-orange pl-4 text-sm outline-none"
+			>
+				{#if problems.length}
+					<p class="text-pale">Please check:</p>
+					<ul class="list-disc pl-5 text-on-navy-muted">
+						{#each problems as problem (problem)}
+							<li>{problem}</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="text-pale">Sorry, your enquiry didn’t send.</p>
+					<p class="text-on-navy-muted">
+						Please try again, or email us at
+						<a href="mailto:{company.email}" class="text-pale underline underline-offset-3"
+							>{company.email}</a
+						>.
+					</p>
+				{/if}
+			</div>
+		{/if}
 
 		<button
 			type="submit"
