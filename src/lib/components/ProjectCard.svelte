@@ -9,16 +9,16 @@
 </script>
 
 <article class="group grid content-start gap-5">
-	<a {href} class="block overflow-hidden bg-navy" tabindex="-1" aria-hidden="true">
+	<!-- Reveal on the link, zoom on the image: the two transitions must not share an element -->
+	<a {@attach reveal} {href} class="block overflow-hidden bg-navy" tabindex="-1" aria-hidden="true">
 		<img
-			{@attach reveal}
 			src={project.hero.small ?? project.hero.src}
 			alt=""
 			width={project.hero.width}
 			height={project.hero.height}
 			loading="lazy"
 			decoding="async"
-			class="aspect-4/5 w-full object-cover transition-transform duration-700 ease-cut group-hover:scale-[1.03]"
+			class="zoom aspect-4/5 w-full object-cover"
 		/>
 	</a>
 	<div class="grid gap-1.5">

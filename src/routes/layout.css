@@ -53,6 +53,23 @@
 		outline: 2px solid var(--color-orange);
 		outline-offset: 3px;
 	}
+
+	/* Tailwind 4 resets buttons to the default cursor; anything clickable shows the hand */
+	button:not(:disabled),
+	[role='button'],
+	summary,
+	select,
+	label:has(> input[type='checkbox'], > input[type='radio']),
+	input[type='checkbox'],
+	input[type='radio'],
+	input[type='file'],
+	input[type='submit'] {
+		cursor: pointer;
+	}
+
+	:disabled {
+		cursor: not-allowed;
+	}
 }
 
 @layer components {
@@ -77,6 +94,38 @@
 	.link-cut:hover,
 	.link-cut:focus-visible {
 		background-position: 0% 100%;
+	}
+}
+
+/* Slow zoom for linked photographs. Put .zoom on the image and .group on the link around it.
+   Never on the same element as {@attach reveal}: [data-reveal] sets its own transition,
+   which would replace this one and make the zoom snap. */
+.zoom {
+	transition:
+		scale 2s cubic-bezier(0.33, 1, 0.68, 1),
+		opacity 1.2s ease;
+}
+
+@media (hover: hover) {
+	.group:hover .zoom {
+		scale: 1.06;
+	}
+}
+
+.group:focus-visible .zoom,
+.group:focus-within .zoom {
+	scale: 1.06;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.zoom {
+		transition: opacity 0.3s ease;
+	}
+
+	.group:hover .zoom,
+	.group:focus-visible .zoom,
+	.group:focus-within .zoom {
+		scale: 1;
 	}
 }
 

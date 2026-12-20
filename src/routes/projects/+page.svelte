@@ -1,9 +1,24 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import ProjectCard from '#lib/components/ProjectCard.svelte';
+	import Seo from '#lib/components/Seo.svelte';
+	import { canonical } from '#lib/seo.js';
 	import { otherWork, projects, type Sector } from '#lib/data/projects.js';
 
 	const filters: ('All' | Sector)[] = ['All', 'Residential', 'Commercial'];
+	const projectList = {
+		'@type': 'ItemList',
+		'@id': `${canonical('/projects')}#projects`,
+		name: 'Projects',
+		numberOfItems: projects.length,
+		itemListElement: projects.map((project, index) => ({
+			'@type': 'ListItem',
+			position: index + 1,
+			name: `${project.place}, ${project.area}`,
+			url: canonical(`/projects/${project.slug}`)
+		}))
+	};
+
 	let filter = $state<'All' | Sector>('All');
 
 	const shown = $derived(
@@ -11,13 +26,17 @@
 	);
 </script>
 
-<svelte:head>
-	<title>Projects | EWM Bespoke Interiors</title>
-	<meta
-		name="description"
-		content="Bespoke joinery for private homes and commercial interiors, from Chelsea and Pimlico to Ascot Racecourse and the City of London."
-	/>
-</svelte:head>
+<Seo
+	title="Projects | EWM Bespoke Interiors"
+	description="Bespoke joinery for private homes and commercial interiors, from Chelsea and Pimlico to Ascot Racecourse and the City of London."
+	path="/projects"
+	pageType="CollectionPage"
+	crumbs={[
+		{ name: 'Home', path: '/' },
+		{ name: 'Projects', path: '/projects' }
+	]}
+	mainEntity={projectList}
+/>
 
 <header class="bg-navy pt-40 pb-20 text-pale md:pt-52 md:pb-28">
 	<div class="wrap grid gap-10 md:grid-cols-12 md:items-end">

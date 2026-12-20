@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { projectTypes, roles, timings } from '#lib/data/enquiry.js';
 
 	// UI only for now. Sending will go through Resend from a non-prerendered endpoint
@@ -98,6 +99,11 @@
 		>
 			{status === 'sending' ? 'Sending…' : 'Send enquiry'}
 		</button>
+		<p class="-mt-4 text-sm text-on-navy-muted">
+			We only use your details to reply to you. See our
+			<a href={resolve('/privacy')} class="text-pale underline underline-offset-3">privacy notice</a
+			>.
+		</p>
 	</form>
 {/if}
 

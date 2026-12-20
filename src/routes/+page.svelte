@@ -3,11 +3,19 @@
 	import ContactForm from '#lib/components/ContactForm.svelte';
 	import HeroCarousel from '#lib/components/HeroCarousel.svelte';
 	import ProjectCard from '#lib/components/ProjectCard.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import WLine from '#lib/components/WLine.svelte';
 	import Glyph from '#lib/components/Glyph.svelte';
 	import { products } from '#lib/data/products.js';
 	import { isLandscape, projects } from '#lib/data/projects.js';
-	import { company, contacts, disciplines, sectors, suppliers } from '#lib/data/site.js';
+	import {
+		company,
+		contacts,
+		disciplines,
+		sectors,
+		suppliers,
+		workshopPhoto
+	} from '#lib/data/site.js';
 	import { reveal } from '#lib/reveal.js';
 
 	// Full-screen slides need landscape photographs; portrait heroes appear in the project grid.
@@ -53,13 +61,12 @@
 	];
 </script>
 
-<svelte:head>
-	<title>EWM Bespoke Interiors | Family-run joinery and upholstery, London</title>
-	<meta
-		name="description"
-		content="Family-run bespoke joinery and upholstery for interior designers, developers and private clients. Drawn, made and fitted from our Thamesmead workshop."
-	/>
-</svelte:head>
+<Seo
+	title="EWM Bespoke Interiors | Family-run joinery and upholstery, London"
+	description="Family-run bespoke joinery and upholstery for interior designers, developers and private clients. Drawn, made and fitted from our Thamesmead workshop."
+	path="/"
+	imageAlt="Round bar in walnut and marble at 3–4 New Street, made by EWM"
+/>
 
 <div data-rail="Selected work"><HeroCarousel {slides} /></div>
 
@@ -150,12 +157,14 @@
 					<img
 						{@attach reveal}
 						src={sector.image.src}
+						srcset="{sector.image.small} 800w, {sector.image.src} 1600w"
+						sizes="(min-width: 768px) 45vw, 100vw"
 						alt={sector.image.alt}
 						width={sector.image.width}
 						height={sector.image.height}
 						loading="lazy"
 						decoding="async"
-						class="aspect-3/2 w-full object-cover"
+						class="aspect-4/3 w-full object-cover"
 					/>
 					<div class="grid gap-4">
 						<h4 class="heading-rule font-display text-3xl">{sector.title}</h4>
@@ -199,7 +208,7 @@
 	</div>
 </section>
 
-<!-- Who we work with, from the concept presentation. Grey blocks stand in for supplier logos. -->
+<!-- Who we work with: suppliers from the concept presentation -->
 <section class="border-b border-line py-20 md:py-28" data-rail="Who we work with">
 	<div class="wrap grid gap-12 md:grid-cols-12 md:items-center">
 		<div class="grid gap-4 md:col-span-4">
@@ -208,15 +217,20 @@
 				The makers whose boards, fabrics, finishes and hardware go into our work.
 			</p>
 		</div>
-		<ul class="grid grid-cols-2 gap-px bg-line sm:grid-cols-3 md:col-span-7 md:col-start-6">
-			{#each suppliers as supplier, index (supplier)}
-				<li class="grid h-28 place-items-center bg-ground px-6">
-					<span
-						class="block h-6 rounded-sm bg-muted/20"
-						style:width="{[62, 48, 70, 80, 56, 74, 60, 52, 66][index]}%"
-						title="{supplier} logo to follow"
-					></span>
-					<span class="sr-only">{supplier}</span>
+		<ul class="grid grid-cols-3 gap-px bg-line md:col-span-7 md:col-start-6">
+			{#each suppliers as supplier (supplier.name)}
+				<li class="grid h-24 place-items-center bg-ground px-3 sm:h-28 sm:px-8">
+					<img
+						src={supplier.logo}
+						alt={supplier.name}
+						width={supplier.width}
+						height={supplier.height}
+						loading="lazy"
+						decoding="async"
+						class="w-auto max-w-full opacity-75 {supplier.width / supplier.height < 2
+							? 'max-h-14'
+							: 'max-h-9'}"
+					/>
 				</li>
 			{/each}
 		</ul>
@@ -224,26 +238,45 @@
 </section>
 
 <section id="about" class="scroll-mt-16 py-24 md:py-36" data-rail="About us">
-	<div class="wrap grid gap-12 md:grid-cols-12 md:items-center">
-		<img
-			{@attach reveal}
-			src="/images/placeholder/family.jpg"
-			alt="Placeholder for a portrait of Johnnie and Georgie Wynne in the workshop"
-			width="1200"
-			height="1500"
-			loading="lazy"
-			decoding="async"
-			class="aspect-4/5 w-full object-cover md:col-span-5"
-		/>
+	<div class="wrap grid gap-12 md:grid-cols-12 md:items-end">
+		<!-- One portrait each, the second set lower so they read as a pair rather than a grid -->
+		<div class="grid grid-cols-2 gap-4 md:col-span-6 md:gap-6">
+			{#each contacts as person, index (person.name)}
+				<figure class="grid content-start gap-3 {index === 1 ? 'mt-16 md:mt-28' : ''}">
+					<img
+						{@attach reveal}
+						src={person.portrait}
+						alt="Portrait of {person.name}"
+						width="1200"
+						height="1500"
+						loading="lazy"
+						decoding="async"
+						class="aspect-4/5 w-full object-cover"
+					/>
+					<figcaption class="grid gap-0.5">
+						<span class="font-display text-xl md:text-2xl">{person.name}</span>
+						{#if person.role}
+							<span class="text-sm text-muted">{person.role}</span>
+						{/if}
+					</figcaption>
+				</figure>
+			{/each}
+		</div>
 		<div class="grid gap-6 md:col-span-5 md:col-start-8">
 			<h2 class="heading-rule text-4xl md:text-6xl">A family business</h2>
+			<!-- Draft, condensed from the team bios on EWM's previous site: EWM to confirm -->
 			<p class="text-lg">
-				Johnnie and Georgie Wynne run EWM together. Lorem ipsum dolor sit amet, consectetur
-				adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+				EWM is run by Johnnie and Georgie Wynne. When you work with us you deal with the family,
+				from the first call to the final fit.
 			</p>
 			<p class="text-muted">
-				Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris. Duis aute irure dolor in
-				reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+				Johnnie came to joinery from operations at a leading main contractor, so he plans a
+				programme the way your site team does. Georgie is a qualified upholsterer with years of
+				installation behind him, and keeps the quality of every piece in the workshop and on site.
+			</p>
+			<p class="text-muted">
+				Everything is drawn, made and sprayed in our own workshop in Thamesmead, and fitted by a
+				team we employ directly.
 			</p>
 			<dl
 				class="grid grid-cols-[7rem_1fr] gap-x-4 gap-y-3 border-t border-line pt-6 text-[0.9375rem]"
@@ -258,19 +291,24 @@
 		</div>
 	</div>
 
-	<figure class="wrap mt-24 md:mt-36">
-		<img
-			{@attach reveal}
-			src="/images/placeholder/workshop.jpg"
-			alt="Placeholder for a wide view of the Thamesmead workshop"
-			width="2400"
-			height="1350"
-			loading="lazy"
-			decoding="async"
-			class="aspect-video w-full object-cover"
-		/>
-		<figcaption class="mt-3 text-sm text-muted">The workshop at Nathan Way, Thamesmead.</figcaption>
-	</figure>
+	<!-- Shown once EWM supplies a photograph of the workshop (set workshopPhoto in site.ts) -->
+	{#if workshopPhoto}
+		<figure class="wrap mt-24 md:mt-36">
+			<img
+				{@attach reveal}
+				src={workshopPhoto.src}
+				alt={workshopPhoto.alt}
+				width={workshopPhoto.width}
+				height={workshopPhoto.height}
+				loading="lazy"
+				decoding="async"
+				class="aspect-video w-full object-cover"
+			/>
+			<figcaption class="mt-3 text-sm text-muted">
+				The workshop at Nathan Way, Thamesmead.
+			</figcaption>
+		</figure>
+	{/if}
 </section>
 
 <!-- The closing line of the Residential Capabilities deck, over the same photograph -->

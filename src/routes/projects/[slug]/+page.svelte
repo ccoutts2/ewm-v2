@@ -2,6 +2,8 @@
 	import { resolve } from '$app/paths';
 	import { galleryRows, isLandscape, type Image } from '#lib/data/projects.js';
 	import { reveal } from '#lib/reveal.js';
+	import Seo from '#lib/components/Seo.svelte';
+	import { absolute, canonical, ids } from '#lib/seo.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -11,14 +13,41 @@
 	const rows = $derived(galleryRows(project.gallery));
 	const wideHero = $derived(isLandscape(project.hero));
 
+	// The project itself: work EWM made, at a place, shown in these photographs
+	const work = $derived({
+		'@type': 'CreativeWork',
+		'@id': `${canonical(`/projects/${project.slug}`)}#project`,
+		name: `${project.place}, ${project.area}`,
+		description: project.summary,
+		genre: project.sector,
+		keywords: project.scope.join(', '),
+		creator: { '@id': ids.organization },
+		locationCreated: {
+			'@type': 'Place',
+			name: project.place,
+			address: { '@type': 'PostalAddress', addressLocality: project.area, addressCountry: 'GB' }
+		},
+		image: [project.hero, ...project.gallery].map((image) => absolute(image.src))
+	});
+
 	const srcset = (image: Image) =>
 		image.small ? `${image.small} ${image.width / 2}w, ${image.src} ${image.width}w` : undefined;
 </script>
 
-<svelte:head>
-	<title>{project.place}, {project.area} | EWM Bespoke Interiors</title>
-	<meta name="description" content={project.summary} />
-</svelte:head>
+<Seo
+	title="{project.place}, {project.area} | EWM Bespoke Interiors"
+	description={project.summary}
+	path="/projects/{project.slug}"
+	image={project.hero}
+	imageAlt={project.hero.alt}
+	ogType="article"
+	crumbs={[
+		{ name: 'Home', path: '/' },
+		{ name: 'Projects', path: '/projects' },
+		{ name: project.place, path: `/projects/${project.slug}` }
+	]}
+	mainEntity={work}
+/>
 
 {#snippet heading()}
 	<a href={resolve('/projects')} class="link-cut justify-self-start text-sm font-medium text-orange"
@@ -155,16 +184,17 @@
 	href={resolve('/projects/[slug]', { slug: next.slug })}
 	class="next group relative block overflow-hidden bg-navy text-pale"
 >
-	<img
-		{@attach reveal}
-		src={next.hero.src}
-		alt=""
-		width={next.hero.width}
-		height={next.hero.height}
-		loading="lazy"
-		decoding="async"
-		class="h-[56svh] min-h-[360px] w-full object-cover opacity-60 transition-[opacity,transform] duration-700 ease-cut group-hover:scale-[1.02] group-hover:opacity-80"
-	/>
+	<div {@attach reveal} class="overflow-hidden">
+		<img
+			src={next.hero.src}
+			alt=""
+			width={next.hero.width}
+			height={next.hero.height}
+			loading="lazy"
+			decoding="async"
+			class="zoom h-[56svh] min-h-[360px] w-full object-cover opacity-60 group-hover:opacity-80"
+		/>
+	</div>
 	<div class="wrap absolute inset-x-0 bottom-0 grid gap-2 pb-10 md:pb-14">
 		<span class="font-display text-xl text-on-navy-muted italic">Next project</span>
 		<span class="font-display text-4xl md:text-6xl">{next.place}</span>

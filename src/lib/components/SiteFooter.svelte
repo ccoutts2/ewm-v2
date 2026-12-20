@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { company } from '#lib/data/site.js';
 
 	const year = new Date().getFullYear();
@@ -26,5 +27,18 @@
 			>
 			<p>{company.name}, {year}</p>
 		</div>
+	</div>
+
+	<!-- Company details a UK limited company must show on its website -->
+	<div
+		class="wrap grid gap-2 border-t border-line-dark py-6 text-xs md:flex md:justify-between md:gap-10"
+	>
+		<p>
+			{company.name}. Registered in {company.registeredIn}, company number {company.number}.
+			Registered office: {company.address.join(', ')}.
+		</p>
+		<a href={resolve('/privacy')} class="link-cut shrink-0 justify-self-start text-pale"
+			>Privacy notice</a
+		>
 	</div>
 </footer>
