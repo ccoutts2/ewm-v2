@@ -7,6 +7,6 @@
 
 <svg viewBox="0 0 24 24" class={className} aria-hidden="true">
 	{#each paths as path, i (i)}
-		<path transform={path.transform} d={path.d} />
+		<path transform={path.transform} d={path.d} fill-rule={path.rule} />
 	{/each}
 </svg>

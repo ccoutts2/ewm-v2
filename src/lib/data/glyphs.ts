@@ -1,7 +1,8 @@
 // Glyphs for the four trades from the Residential Capabilities deck (v01, slides 4 to 7).
 // Paths were extracted from the deck's vector shapes and normalised to a 24 x 24 box.
 
-export type Glyph = { transform: string; d: string }[];
+/** `rule: 'evenodd'` lets a path cut its inner shapes out as holes (doors, panels, handles). */
+export type Glyph = { transform: string; d: string; rule?: 'evenodd' }[];
 
 export const joineryGlyph: Glyph = [
 	{

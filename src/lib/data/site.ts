@@ -1,28 +1,80 @@
 // Contact details from the Residential Capabilities deck (v01). Discipline copy is draft.
 
-import { carpentryGlyph, joineryGlyph, sprayingGlyph, upholsteryGlyph } from './glyphs.js';
+import {
+	carpentryGlyph,
+	joineryGlyph,
+	sprayingGlyph,
+	upholsteryGlyph,
+	type Glyph
+} from './glyphs.js';
+import { products } from './products.js';
+import {
+	barGlyph,
+	officeFurnitureGlyph,
+	panellingGlyph,
+	receptionDeskGlyph
+} from './sector-glyphs.js';
+
+/** A sector's list item: a deck icon where one fits, otherwise one drawn in its style. */
+export type SectorItem = { name: string; paths?: Glyph };
+
+const product = (name: string, label = name): SectorItem => {
+	const match = products.find((item) => item.name === name);
+	if (!match) throw new Error(`No product glyph called ${name}`);
+	return { name: label, paths: match.paths };
+};
 
 export const contacts = [
 	{
 		name: 'Johnnie Wynne',
 		role: 'Managing Director',
-		portrait: '/images/placeholder/portrait-johnnie.jpg',
+		portrait: '/images/team/johnnie.jpg',
 		email: 'johnnie@ewmbespokeinteriors.co.uk',
 		phone: '07515 829 261'
 	},
 	{
 		name: 'Georgie Wynne',
-		// Role from the previous site's team page. Portrait to come from EWM.
+		// Role and headshot from the previous site's team page
 		role: 'Operations Director',
-		portrait: '/images/placeholder/portrait-georgie.jpg',
+		portrait: '/images/team/georgie.jpg',
 		email: 'georgie@ewmbespokeinteriors.co.uk',
 		phone: '07734 387 217'
 	}
 ];
 
-/** A wide photograph of the Thamesmead workshop. None supplied yet, so the homepage leaves it out. */
-export const workshopPhoto: { src: string; alt: string; width: number; height: number } | null =
-	null;
+// Workshop photographs from the previous site's About page, recovered from its Firebase storage.
+export const workshopPhoto: {
+	src: string;
+	small: string;
+	alt: string;
+	width: number;
+	height: number;
+} = {
+	src: '/images/workshop/bench.jpg',
+	small: '/images/workshop/bench-sm.jpg',
+	alt: 'Two of the team comparing veneer and timber samples at a bench in the Thamesmead workshop',
+	width: 2400,
+	height: 1600
+};
+
+export const workshopDetails = [
+	{
+		src: '/images/workshop/edge-banding.jpg',
+		small: '/images/workshop/edge-banding-sm.jpg',
+		alt: 'Edge-banding machine in the workshop, with benches and saws beyond',
+		caption: 'Panels are cut and edged in-house.',
+		width: 2400,
+		height: 1600
+	},
+	{
+		src: '/images/workshop/spraying.jpg',
+		small: '/images/workshop/spraying-sm.jpg',
+		alt: 'A sprayer in protective overalls finishing a panel in the spray booth',
+		caption: 'Every painted finish comes out of our own spray booth.',
+		width: 2400,
+		height: 1600
+	}
+];
 
 export const company = {
 	name: 'EWM Bespoke Interiors Ltd',
@@ -83,7 +135,8 @@ export const sectors = [
 			alt: 'Glass-fronted wardrobes lit from within, lining a room at Hyde Park Corner',
 			width: 1600,
 			height: 1200
-		}
+		},
+		items: products.map(({ name, paths }) => ({ name, paths }))
 	},
 	{
 		title: 'Retail',
@@ -94,7 +147,14 @@ export const sectors = [
 			alt: 'Curved bar in aged brass beneath yellow pendant lights, in a hospitality box at Ascot Racecourse',
 			width: 1600,
 			height: 1200
-		}
+		},
+		// Draft lists from the sector copy and the projects shown on the site: EWM to confirm.
+		items: [
+			{ name: 'Reception desks', paths: receptionDeskGlyph },
+			product('Built-in seating', 'Banquettes and booths'),
+			{ name: 'Bars and back bars', paths: barGlyph },
+			product('Reupholstery')
+		]
 	},
 	{
 		title: 'Heritage & Culture',
@@ -105,7 +165,13 @@ export const sectors = [
 			alt: 'Reception desk and seating in a Mayfair art gallery at Woodbury House',
 			width: 1600,
 			height: 1200
-		}
+		},
+		items: [
+			{ name: 'Bespoke joinery', paths: joineryGlyph },
+			{ name: 'Carpentry', paths: carpentryGlyph },
+			{ name: 'Panelling', paths: panellingGlyph },
+			{ name: 'Gallery reception desks', paths: receptionDeskGlyph }
+		]
 	},
 	{
 		title: 'Cat A/B office fit-out',
@@ -116,7 +182,15 @@ export const sectors = [
 			alt: 'Upholstered banquette on a fluted oak base in an office at Finsbury Square',
 			width: 1600,
 			height: 1200
-		}
+		},
+		items: [
+			{ name: 'First and second fix', paths: carpentryGlyph },
+			{ name: 'Bespoke joinery', paths: joineryGlyph },
+			product('Vanity units'),
+			product('Kitchens and utilities', 'Tea points and kitchens'),
+			product('Built-in seating', 'Booths and banquettes'),
+			{ name: 'Office furniture', paths: officeFurnitureGlyph }
+		]
 	}
 ];
 

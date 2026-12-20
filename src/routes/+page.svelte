@@ -6,7 +6,6 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import WLine from '#lib/components/WLine.svelte';
 	import Glyph from '#lib/components/Glyph.svelte';
-	import { products } from '#lib/data/products.js';
 	import { isLandscape, projects } from '#lib/data/projects.js';
 	import {
 		company,
@@ -14,6 +13,7 @@
 		disciplines,
 		sectors,
 		suppliers,
+		workshopDetails,
 		workshopPhoto
 	} from '#lib/data/site.js';
 	import { reveal } from '#lib/reveal.js';
@@ -170,16 +170,21 @@
 						<h4 class="heading-rule font-display text-3xl">{sector.title}</h4>
 						<p class="max-w-lg text-muted">{sector.text}</p>
 					</div>
-					{#if sector.title === 'Residential'}
-						<ul class="grid grid-cols-2 gap-x-6">
-							{#each products as product (product.name)}
-								<li class="flex items-center gap-3 border-b border-line py-3 text-[0.9375rem]">
-									<Glyph paths={product.paths} class="size-6 shrink-0 fill-orange" />
-									{product.name}
-								</li>
-							{/each}
-						</ul>
-					{/if}
+					<ul class="grid grid-cols-2 gap-x-6">
+						{#each sector.items as item (item.name)}
+							<li class="flex items-center gap-3 border-b border-line py-3 text-[0.9375rem]">
+								{#if item.paths}
+									<Glyph paths={item.paths} class="size-6 shrink-0 fill-orange" />
+								{:else}
+									<!-- No deck icon for this item yet: a short rule keeps the text aligned -->
+									<span class="grid size-6 shrink-0 place-items-center" aria-hidden="true">
+										<span class="h-0.5 w-3 bg-orange"></span>
+									</span>
+								{/if}
+								{item.name}
+							</li>
+						{/each}
+					</ul>
 				</li>
 			{/each}
 		</ul>
@@ -246,6 +251,8 @@
 					<img
 						{@attach reveal}
 						src={person.portrait}
+						srcset="{person.portrait.replace('.jpg', '-sm.jpg')} 600w, {person.portrait} 1200w"
+						sizes="(min-width: 768px) 25vw, 50vw"
 						alt="Portrait of {person.name}"
 						width="1200"
 						height="1500"
@@ -291,24 +298,41 @@
 		</div>
 	</div>
 
-	<!-- Shown once EWM supplies a photograph of the workshop (set workshopPhoto in site.ts) -->
-	{#if workshopPhoto}
-		<figure class="wrap mt-24 md:mt-36">
-			<img
-				{@attach reveal}
-				src={workshopPhoto.src}
-				alt={workshopPhoto.alt}
-				width={workshopPhoto.width}
-				height={workshopPhoto.height}
-				loading="lazy"
-				decoding="async"
-				class="aspect-video w-full object-cover"
-			/>
-			<figcaption class="mt-3 text-sm text-muted">
-				The workshop at Nathan Way, Thamesmead.
-			</figcaption>
-		</figure>
-	{/if}
+	<figure class="wrap mt-24 md:mt-36">
+		<img
+			{@attach reveal}
+			src={workshopPhoto.src}
+			srcset="{workshopPhoto.small} 1200w, {workshopPhoto.src} 2400w"
+			sizes="(min-width: 1320px) 1320px, 100vw"
+			alt={workshopPhoto.alt}
+			width={workshopPhoto.width}
+			height={workshopPhoto.height}
+			loading="lazy"
+			decoding="async"
+			class="aspect-3/2 w-full object-cover"
+		/>
+		<figcaption class="mt-3 text-sm text-muted">The workshop at Nathan Way, Thamesmead.</figcaption>
+	</figure>
+
+	<div class="wrap mt-6 grid gap-6 sm:grid-cols-2 md:mt-10 md:gap-10">
+		{#each workshopDetails as detail, index (detail.src)}
+			<figure class="grid content-start gap-3 {index === 1 ? 'sm:mt-24' : ''}">
+				<img
+					{@attach reveal}
+					src={detail.src}
+					srcset="{detail.small} 1200w, {detail.src} 2400w"
+					sizes="(min-width: 640px) 50vw, 100vw"
+					alt={detail.alt}
+					width={detail.width}
+					height={detail.height}
+					loading="lazy"
+					decoding="async"
+					class="aspect-4/5 w-full object-cover"
+				/>
+				<figcaption class="text-sm text-muted">{detail.caption}</figcaption>
+			</figure>
+		{/each}
+	</div>
 </section>
 
 <!-- The closing line of the Residential Capabilities deck, over the same photograph -->

@@ -91,7 +91,6 @@ const newStreet = set('new-street', [
 	[2400, 1600, 'Walnut pegged wall with lit shelves for wine and glassware'],
 	[1600, 2400, 'Walnut cabinetry beside a tall glass-fronted wine fridge'],
 	[2400, 1600, 'Walnut desk with a leather-inset top and brass plinth'],
-	[2400, 1600, 'Reception desk in walnut with a marble top, between cast-iron columns'],
 	[1600, 2400, 'Dark painted cabinet with a lit, open display bay']
 ]);
 
